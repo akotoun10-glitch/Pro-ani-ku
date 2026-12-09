@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070407" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Vinná noc — test pro Aničku</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+
+:root {
+  --bg: #070407;
+  --wine: #c43b55;
+  --wine-deep: #6e1830;
+  --gold: #e0c07a;
+  --gold-dim: rgba(224, 192, 122, 0.55);
+  --glass: rgba(28, 10, 16, 0.52);
+  --line: rgba(255, 220, 210, 0.14);
+  --text: #f6ebe6;
+  --muted: rgba(246, 235, 230, 0.68);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: "Outfit", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.night { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(70px);
+  opacity: 0.7;
+}
+.orb-a { width: 280px; height: 280px; left: -60px; top: -40px; background: #6a1428; }
+.orb-b { width: 240px; height: 240px; right: -50px; top: 30%; background: #3a1020; }
+.orb-c { width: 200px; height: 200px; left: 20%; bottom: -40px; background: #5a3a14; opacity: 0.45; }
+.sky { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.flake {
+  position: absolute; top: -12px;
+  color: rgba(255, 245, 240, 0.7);
+  animation: fall linear infinite;
+  text-shadow: 0 0 8px rgba(224, 192, 122, 0.35);
+}
+@keyframes fall {
+  0% { transform: translate3d(0,-8vh,0); opacity: 0; }
+  12% { opacity: 0.7; }
+  100% { transform: translate3d(18px, 110vh, 0); opacity: 0; }
+}
+
+.app {
+  position: relative; z-index: 2;
+  width: min(430px, 100%);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(16px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+}
+.draft-banner {
+  display: none; text-align: center; font-size: 0.75rem; font-weight: 600;
+  background: rgba(224, 192, 122, 0.9); color: #1a0a0c;
+  border-radius: 999px; padding: 7px 12px; margin-bottom: 12px;
+}
+.draft-banner.on { display: block; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; min-height: 36px;
+}
+.brand {
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--gold-soft);
+  max-width: 62%;
+  line-height: 1.3;
+}
+.brand span {
+  display: block;
+  font-weight: 500;
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  color: var(--gold-dim);
+  margin-top: 1px;
+}
+.points {
+  display: none; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 7px;
+  border-radius: 999px;
+  background: rgba(20, 6, 10, 0.5);
+  border: 1px solid rgba(224, 192, 122, 0.35);
+  box-shadow: 0 0 18px rgba(196, 59, 85, 0.2), inset 0 0 10px rgba(224, 192, 122, 0.06);
+  color: var(--gold); font-weight: 600; font-size: 0.88rem;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.points.visible { display: inline-flex; }
+.points .coin {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c8, var(--gold) 45%, #8a5a18);
+  box-shadow: 0 0 8px rgba(224, 192, 122, 0.7);
+}
+.points .pts-value { font-variant-numeric: tabular-nums; }
+.points.pts-pop { animation: pts-pop 0.5s cubic-bezier(0.2, 1.3, 0.3, 1); }
+@keyframes pts-pop {
+  0% { transform: scale(1); box-shadow: 0 0 18px rgba(196, 59, 85, 0.2); }
+  40% { transform: scale(1.08); box-shadow: 0 0 28px rgba(224, 192, 122, 0.45); }
+  100% { transform: scale(1); }
+}
+
+.stage { position: relative; }
+.card {
+  position: relative;
+  color: var(--text);
+  padding: 26px 20px 22px;
+  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card.hidden {
+  display: block !important;
+  position: absolute; left: 0; right: 0; top: 0;
+  opacity: 0; pointer-events: none;
+  transform: translate3d(0, 16px, 0);
+  z-index: 0;
+}
+.card.is-active { position: relative; opacity: 1; transform: none; z-index: 2; }
+.card.is-enter { opacity: 0; transform: translate3d(0, 22px, 0); }
+.card.is-leave {
+  position: absolute; left: 0; right: 0; top: 0;
+  opacity: 0; pointer-events: none;
+  transform: translate3d(0, -16px, 0);
+  z-index: 1;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card { background: rgba(32, 12, 18, 0.92); }
+}
+
+h1, h2 {
+  font-family: "Syne", "Outfit", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+h1 {
+  font-size: clamp(2.15rem, 8vw, 2.55rem);
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff6ee 0%, #e0c07a 80%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+h2 { font-size: 1.7rem; color: #fff6ee; text-align: left; margin-bottom: 8px; }
+.eyebrow {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+.letter p { font-size: 0.98rem; line-height: 1.55; color: var(--muted); }
+.letter p + p { margin-top: 12px; }
+.lede, .shop-lead, .hint-shot, .q-hint { color: var(--muted); }
+.q-hint { font-size: 0.82rem; text-align: left; margin: -6px 0 14px; }
+
+.btn {
+  appearance: none; border: 0; cursor: pointer; width: 100%;
+  font-family: inherit; font-weight: 600; font-size: 0.98rem;
+  border-radius: 999px; padding: 14px 18px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, filter 0.18s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.btn-primary {
+  margin-top: 20px;
+  color: #fff7f2;
+  background: linear-gradient(180deg, #d14a64 0%, #8a1e38 100%);
+  border: 1px solid rgba(255, 200, 200, 0.25);
+  box-shadow: 0 0 0 1px rgba(224, 192, 122, 0.15), 0 8px 28px rgba(196, 59, 85, 0.4), 0 0 36px rgba(196, 59, 85, 0.25);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost {
+  margin-top: 10px; background: transparent; color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(224, 192, 122, 0.3);
+}
+
+a.btn { display: inline-block; text-decoration: none; text-align: center; box-sizing: border-box; }
+#sendAdamBtn { margin-top: 8px; width: 100%; min-height: 48px; }
+#mailtoFallback { margin-top: 8px; width: 100%; min-height: 48px; }
+#copyListBtn { min-height: 48px; }
+.send-status { margin-top: 10px; text-align: center; font-weight: 600; color: var(--gold); line-height: 1.4; }
+.send-status.is-error { color: #ffb3b3; }
+#sendAdamBtn.is-sent { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px rgba(224,192,122,0.5); }
+#copyListBtn { margin-top: 8px; width: 100%; }
+
+.btn-gold {
+  margin-top: 16px;
+  background: linear-gradient(180deg, #f0d49a, var(--gold));
+  color: #2a120c;
+  box-shadow: 0 8px 24px rgba(224, 192, 122, 0.25);
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.text-parts { display: grid; gap: 18px; margin: 0 0 14px; }
+.text-part label {
+  display: block;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.text-part input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 14px;
+  outline: none;
+}
+.text-part input:focus {
+  border-color: rgba(224, 192, 122, 0.7);
+  box-shadow: 0 0 16px rgba(224, 192, 122, 0.15);
+}
+.text-part input:disabled { opacity: 1; cursor: default; }
+.text-part.is-correct input {
+  border-color: rgba(80, 190, 130, 0.85);
+  background: rgba(40, 140, 90, 0.22);
+}
+.text-part.is-wrong input {
+  border-color: rgba(220, 90, 90, 0.9);
+  background: rgba(160, 40, 50, 0.28);
+}
+.q-text.is-empty { display: none; }
+
+.rank-list { display: grid; gap: 10px; margin: 0 0 16px; }
+.rank-heading {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.rank-item {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rank-item.is-draggable { cursor: grab; }
+.rank-item.is-dragging { opacity: 0.55; cursor: grabbing; }
+.rank-pos {
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rank-name { font-size: 1rem; line-height: 1.3; }
+.rank-btns { display: flex; flex-direction: column; gap: 4px; }
+.rank-btns button {
+  width: 36px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 192, 122, 0.45);
+  background: rgba(224, 192, 122, 0.12);
+  color: var(--gold);
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.rank-btns button:disabled { opacity: 0.28; cursor: default; }
+.rank-item.is-correct {
+  border-color: rgba(80, 190, 130, 0.85);
+  background: rgba(40, 140, 90, 0.22);
+}
+.rank-item.is-wrong {
+  border-color: rgba(220, 90, 90, 0.9);
+  background: rgba(160, 40, 50, 0.28);
+}
+.rank-key .rank-item { cursor: default; }
+
+
+
+.q-nav {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.q-nav.visible { display: flex; }
+.q-nav button {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(224, 192, 122, 0.45);
+  background: rgba(224, 192, 122, 0.12);
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+.q-nav button.current {
+  background: rgba(224, 192, 122, 0.32);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.q-nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.review-box {
+  margin: 4px 0 16px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(224, 192, 122, 0.28);
+  background: rgba(224, 192, 122, 0.08);
+}
+.review-score {
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+.review-text {
+  font-size: 1.02rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+.q-pager {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.q-pager .btn { flex: 1; margin-top: 8px; width: auto; }
+.opt.locked { cursor: default; }
+.opt.is-correct {
+  border-color: rgba(80, 190, 130, 0.85);
+  background: rgba(40, 140, 90, 0.22);
+  box-shadow: 0 0 16px rgba(60, 180, 110, 0.15);
+}
+.opt.is-wrong {
+  border-color: rgba(220, 90, 90, 0.9);
+  background: rgba(160, 40, 50, 0.28);
+  box-shadow: 0 0 16px rgba(200, 60, 70, 0.15);
+}
+.opt.is-missed {
+  border-color: rgba(80, 190, 130, 0.7);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(80, 190, 130, 0.55);
+}
+.opt.is-correct .opt-letter, .opt.is-missed .opt-letter { color: #8fe0b4; }
+.opt.is-wrong .opt-letter { color: #ffb0b0; }
+.results-total {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin: 8px 0 18px;
+}
+.review-item {
+  margin-bottom: 16px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.04);
+}
+.review-item h3 {
+  font-family: "Syne", "Outfit", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff6ee;
+  margin: 6px 0 8px;
+  line-height: 1.25;
+}
+.review-item .rev-ans, .review-item .rev-pts {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.review-item .rev-pts { color: var(--gold); font-weight: 600; }
+.review-item .rev-react {
+  font-size: 0.98rem;
+  line-height: 1.4;
+  color: var(--text);
+  margin-top: 8px;
+}
+
+
+
+.intro-total {
+  margin-top: 16px;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--gold);
+  text-align: left;
+  letter-spacing: 0.01em;
+}
+.worth-wrap { margin: 0 0 16px; }
+.worth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 192, 122, 0.45);
+  background: rgba(224, 192, 122, 0.1);
+  color: var(--gold);
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: 0 0 18px rgba(224, 192, 122, 0.12);
+}
+
+.progress {
+  display: flex; justify-content: space-between;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gold-dim); margin-bottom: 12px;
+}
+.q-text {
+  font-family: "Syne", "Outfit", sans-serif;
+  font-weight: 800; letter-spacing: -0.03em;
+  font-size: 1.45rem; line-height: 1.2;
+  color: #fff6ee; margin: 0 0 18px;
+}
+.options { display: grid; gap: 8px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 10px;
+  width: 100%; text-align: left; cursor: pointer;
+  font-family: inherit; font-size: 0.98rem; color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 14px;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.opt-letter {
+  flex: 0 0 auto;
+  color: var(--gold);
+  font-weight: 600;
+  min-width: 1.35em;
+}
+.opt:hover { border-color: rgba(224, 192, 122, 0.45); background: rgba(255,255,255,0.07); }
+.opt.selected {
+  border-color: rgba(224, 192, 122, 0.7);
+  background: rgba(196, 59, 85, 0.18);
+  box-shadow: 0 0 20px rgba(196, 59, 85, 0.2), inset 0 0 0 1px rgba(224, 192, 122, 0.25);
+}
+.opt.none-btn {
+  text-align: center; font-weight: 600;
+  background: rgba(8, 2, 4, 0.5);
+  color: var(--gold);
+  border-color: rgba(224, 192, 122, 0.35);
+}
+.reaction { text-align: center; padding-top: 8px; }
+.reaction .delta {
+  display: inline-block; margin: 6px 0 14px; padding: 5px 14px;
+  border-radius: 999px; color: var(--gold); font-weight: 700;
+  background: rgba(224, 192, 122, 0.1);
+  border: 1px solid rgba(224, 192, 122, 0.3);
+  box-shadow: 0 0 18px rgba(224, 192, 122, 0.15);
+}
+.reaction p { font-size: 1.15rem; line-height: 1.4; color: var(--text); }
+.remain { text-align: center; margin: 8px 0 16px; font-weight: 600; }
+.remain strong { color: var(--gold); font-variant-numeric: tabular-nums; }
+.shop-lead { text-align: center; margin-bottom: 6px; font-size: 0.95rem; }
+.rewards { display: grid; gap: 10px; }
+.reward {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
+  padding: 14px; border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+}
+.reward.owned { border-color: rgba(224, 192, 122, 0.55); background: rgba(196, 59, 85, 0.14); }
+.reward.gift { border-color: rgba(224, 192, 122, 0.7); background: rgba(224, 192, 122, 0.1); }
+.money-box { margin: 16px 0 4px; }
+.money-box .reward {
+  border-color: rgba(224, 192, 122, 0.85);
+  background: linear-gradient(160deg, rgba(224, 192, 122, 0.16), rgba(122, 28, 48, 0.28));
+  box-shadow: 0 0 22px rgba(224, 192, 122, 0.12);
+}
+.money-box h3 { color: #ffe7b0; }
+
+.reward h3 { font-family: "Syne", sans-serif; font-size: 1.05rem; font-weight: 700; color: #fff6ee; }
+.reward p { grid-column: 1 / -1; color: var(--muted); font-size: 0.88rem; }
+.price { color: var(--gold); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reward .btn { grid-column: 1 / -1; margin-top: 6px; padding: 10px; }
+.summary-card { text-align: center; padding-top: 28px; }
+.summary-card h2 { text-align: center; }
+.day-list { list-style: none; margin: 16px 0 8px; text-align: left; }
+.day-list li {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  font-family: "Syne", sans-serif; font-weight: 700;
+  font-size: 1.15rem; color: #fff6ee;
+}
+.day-list li:first-child { border-top: 1px solid var(--line); }
+.signoff { margin-top: 20px; font-size: 1.05rem; color: var(--gold); }
+.hint-shot { margin-top: 10px; font-size: 0.8rem; text-align: center; }
+.reset-hidden {
+  display: block; margin: 22px auto 0; background: none; border: 0;
+  color: rgba(246, 235, 230, 0.22); font-size: 0.68rem; cursor: pointer;
+  font-family: inherit; width: 100%; text-align: center; letter-spacing: 0.08em;
+}
+.hidden { display: none !important; }
+.card.hidden { display: block !important; }
+@media (prefers-reduced-motion: reduce) {
+  .flake, .points.pts-pop { animation: none; }
+  .card, .btn, .opt { transition: none; }
+}
+
+  </style>
+</head>
+<body class="style-4">
+  <div class="night" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="orb orb-c"></div></div>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <main class="app">
+    
+    <div class="draft-banner" id="draftBanner">Náhled — doplň otázky v CONFIG a vypni draftMode</div>
+    <div class="topbar">
+      <div class="brand" id="brand">Od Aďušky <span>(pupíčka tvého milovaného)</span></div>
+      <div class="points" id="pointsBadge"><span class="coin"></span><span class="pts-value" id="ptsValue">0 bodů</span></div>
+    </div>
+    <div class="stage">
+
+    <section class="card is-active" id="screen-intro">
+      <h1>Ahoj zlato,</h1>
+      <div class="letter">
+        <p>na letošní Vánoce jsem si nachystal takové menší překvápko s tím, že máš šanci zažít skvělý a nebo poměrně standardní den, ale to už záleží jen a jen na tobě.</p>
+        <p>Vytvořil jsem si pro tebe takový test, který má jedno pravidlo: pravidla neexistují, proto nikdy nebude jeden způsob jak danou otázku vyřešit a na konci tě čeká odměna, teda jen pokud nasbíráš dostatečný počet bodů, aby sis ji zasloužila.</p>
+        <p>No nic, dost bylo keců, pojďme na první otázku:</p>
+      </div>
+      <p class="intro-total" id="introTotal"></p>
+      <button class="btn btn-primary" id="startBtn">První otázka</button>
+
+    </section>
+
+    <section class="card hidden" id="screen-quiz">
+      <div class="progress">
+        <span id="qPos">Otázka 1 z 10</span>
+      </div>
+      <div class="q-nav" id="qNav"></div>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="worth-wrap"><span class="worth-badge" id="qWorth"></span></div>
+      <p class="q-hint hidden" id="qHint"></p>
+      <div class="options" id="qOptions"></div>
+      <button class="btn btn-primary hidden" id="confirmMulti">Potvrdit výběr</button>
+      <div class="review-box hidden" id="reviewBox">
+        <div class="review-score" id="reviewScore"></div>
+        <p class="review-text" id="reviewText"></p>
+      </div>
+      <div class="q-pager">
+        <button type="button" class="btn btn-ghost hidden" id="quizPrevBtn">Zpět</button>
+        <button type="button" class="btn btn-primary hidden" id="quizNextBtn">Další</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="screen-results">
+      <div class="eyebrow">Hotovo</div>
+      <h2>Tvoje výsledky</h2>
+      <p class="results-total" id="resultsTotal"></p>
+      <div id="resultsList"></div>
+      <button class="btn btn-gold" id="goShopBtn">Pokračovat do obchodu</button>
+    </section>
+
+    <section class="card hidden" id="screen-reaction">
+      <div class="eyebrow" id="reactEyebrow">Odpověď</div>
+      <div class="reaction">
+        <div class="delta" id="reactDelta"></div>
+        <p id="reactText"></p>
+      </div>
+      <button class="btn btn-primary" id="nextBtn">Další otázka</button>
+    </section>
+
+    <section class="card hidden" id="screen-shop">
+      <div class="eyebrow">Obchod s odměnami</div>
+      <h2>Sestav si svůj den</h2>
+      <p class="shop-lead">Body můžeš použít na to, co chceš zažít. Přidej si to na seznam, a když si to rozmyslíš, ze seznamu to zase odebereš.</p>
+      <p class="remain">Zbývá ti <strong id="remainPts">0</strong> z <span id="earnedPts">0</span> bodů</p>
+      <div class="rewards" id="rewardList"></div>
+      <div class="money-box" id="moneyBox"></div>
+      <button class="btn btn-gold" id="finishShop">Tohle je můj perfektní den</button>
+    </section>
+
+    <section class="card summary-card hidden" id="screen-summary">
+      <div class="eyebrow">Ulož si to</div>
+      <h2>Tvůj perfektní den</h2>
+      <p class="lede" id="summaryLead">Poskládaný z bodů, chytáků a tebe.</p>
+      <ul class="day-list" id="dayList"></ul>
+      <p class="hint-shot" id="leftoverHint"></p>
+      <p class="signoff">S láskou,<br />tvůj Adam</p>
+      <p class="hint-shot">Nejlepší je udělat si snímek obrazovky. Ať to nezmizí jen v telefonu.</p>
+      <button type="button" class="btn btn-gold" id="sendAdamBtn">Zaslat Adamovi</button>
+      <p class="send-status hidden" id="sendStatus" role="status" aria-live="polite"></p>
+      <a class="btn btn-primary hidden" id="mailtoFallback" href="mailto:a.kotoun10@gmail.com">Otevřít e-mail a odeslat ručně</a>
+      <button type="button" class="btn btn-ghost" id="copyListBtn">Zkopírovat seznam</button>
+      <p class="hint-shot hidden" id="copyStatus"></p>
+      <button class="btn btn-ghost" id="backToShop">Ještě upravit výběr</button>
+    </section>
+
+    </div>
+    <button class="reset-hidden" id="resetBtn" title="Tajný restart">začít znovu</button>
+  </main>
+<script>
+/* =============================================================================
+   CONFIG — tady se všechno edituje
+   -----------------------------------------------------------------------------
+   Jak přidat otázku: zkopíruj jeden objekt v poli `questions` a uprav pole.
+   Povinné: id, type, points (maximum bodů za otázku), text, options.
+   Volitelné: subtitle (vidí ho Anička), hint (jen při draftMode),
+              noneButton, reactions, reaction (funkce).
+
+   type:
+     "single"       jedna volba; správné označíš correct: true
+     "all-correct"  každá možnost je správně
+     "none-correct" boduje se klik na noneButton
+     "multi"        víc možností, potvrzení tlačítkem
+     "wrong-bonus"  možnost s bonus: true dá plný počet bodů
+
+   Body u možností:
+     { id: "a", text: "…", points: 2 }
+     Když má aspoň jedna možnost pole points, sečtou se body
+     vybraných možností (points může být i záporné, třeba −1 za chyták; součet otázky nikdy neklesne pod 0).
+     question.points je strop a údaj „až X bodů“.
+
+   Reakce — pole rules (první splněná platí), nebo objekt podle kind,
+   nebo funkce question.reaction(ctx):
+     reactions: [
+       { when: { exactly: ["a","b"] }, text: "…" },
+       { when: { includesAll: ["e"], excludes: ["a"] }, text: "…" },
+       { when: { kind: "correct" }, text: "…" },
+       { when: { else: true }, text: "…" }
+     ]
+     when může mít: exactly, includesAll, includes, excludes, kind,
+                    minAwarded, maxAwarded, else
+     ctx u funkce: { selected, awarded, kind, has(id) }
+
+   Součet bodů nemusí být 100 — doplníme ho postupně.
+============================================================================= */
+const CONFIG = {
+  storageKey: "anicka-vanocni-test-vinna-noc-v3",
+  draftMode: false,
+  recipientEmail: "a.kotoun10@gmail.com",
+  mailSubject: "Aniččin seznam přání z testu ❤️",
+  /* Odeslání na pozadí přes FormSubmit (první odeslání z ostré URL musí Adam potvrdit v Gmailu). */
+  submitEndpoint: "https://formsubmit.co/ajax/a.kotoun10@gmail.com",
+  submitTimeoutMs: 15000,
+  autoOpenMailtoOnFail: true,
+
+  introTitle: "Ahoj zlato,",
+
+  questions: [
+    {
+      id: "rande",
+      type: "multi",
+      points: 8,
+      text: "Kde jsme měli první rande?",
+      options: [
+        { id: "a", text: "na lavičce na Špilberku", points: 2 },
+        { id: "b", text: "v kavárně Podobrazy", points: 2 },
+        { id: "c", text: "na Moravském náměstí, ulice Joštova", points: 2 },
+        { id: "d", text: "v Anodě", points: 0 },
+        { id: "e", text: "u nás doma na gauči", points: 2 }
+      ],
+      reactions: [
+        { when: { exactly: ["a", "b", "c", "e"] }, text: "Já věděl, že máš top pamatováka, to se nezapře :)" },
+        { when: { else: true }, text: "Nevadí, skoro jsi měla vše, ale budeš muset hodně zamakat." }
+      ]
+    },
+    {
+      id: "barva",
+      type: "single",
+      points: 5,
+      text: "Jaká je Adamova nejvíce oblíbená barva?",
+      options: [
+        { id: "a", text: "oceánově modrá" },
+        { id: "b", text: "lávově oranžová" },
+        { id: "c", text: "violetová s oranžovou", correct: true },
+        { id: "d", text: "Něco mi tady nesedí, myslím si, že to je jiná barva." }
+      ],
+      reactions: {
+        correct: "Nenechala jsi se nachytat, cením, kočko!",
+        wrong: "Ale jdi, ty blázínku, je to za c), to si beru osobně."
+      }
+    },
+    {
+      id: "libi",
+      type: "multi",
+      points: 6,
+      text: "Co se Adamovi na tobě nejvíce líbí?",
+      subtitle: "(vyber jednu možnost)",
+      options: [
+        { id: "a", text: "ďolík", points: 1 },
+        { id: "b", text: "zadek", points: 0 },
+        { id: "c", text: "oči", points: 0 },
+        { id: "d", text: "osobnost, autenticita a čistá duše", points: 0 },
+        { id: "e", text: "všechno zmíněné a ještě víc", points: 5 }
+      ],
+      reactions: [
+        { when: { includesAll: ["a", "e"] }, text: "Ty brďo, tak to jsem nečekal, že se tady nenecháš nachytat." },
+        { when: { includesAll: ["e"], excludes: ["a"] }, text: "Ty ušáku, zapomenout zmínit ďolík samostatně se nevyplácí, strhávám ti bod." },
+        { when: { includesAll: ["a"], excludes: ["e"] }, text: "Anino, já tě miluju celou, ne jenom tvůj ďolík, i když ten miluju taky!!!" },
+        { when: { else: true }, text: "Hmm, tohle ne, ale nevadí." }
+      ]
+    },
+    {
+      id: "film",
+      type: "multi",
+      points: 6,
+      text: "Na jaký film se s Aďuškou podívám? Poradím ti, zaškrtni co nejvíce, jestli chceš body :)",
+      options: [
+        { id: "a", text: "Batman 2022, Batman 1, Batman 2, Batman 3", points: 2 },
+        { id: "b", text: "Iron Man 1, 2, 3", points: 2 },
+        { id: "c", text: "jednu kvalitní kinematografii, která Aďuškovi udělá radost", points: 2 },
+        { id: "d", text: "film dle výběru Aničky", points: -1 }
+      ],
+      reactions: [
+        { when: { exactly: ["a", "b", "c"] }, text: "Protože ses nenechala nachytat a umíš si ze sebe udělat srandu, tak se podíváme na jakejkoliv film budeš chtít." },
+        { when: { includesAll: ["d"] }, text: "Za možnost d) ti strhávám 1 bod! Promiň, zlato, já musel tento vtípek zakomponovat, ale rád se s tebou podívám na cokoliv budeš chtít, bez keců ❤️" },
+        { when: { else: true }, text: "Málo, holka, málo." }
+      ]
+    },
+    {
+      id: "risk",
+      type: "single",
+      points: 5,
+      text: "Zariskuješ? 50/50 šance, že vyhraješ – celkem můžeš získat 5 bodů, a nebo neriskovat a odejít se dvěma body (varianta c), a nebo s nula body:",
+      options: [
+        { id: "a", text: "Body jsou tady", points: 5, correct: true },
+        { id: "b", text: "Nevěřil bych áčku", points: 0 },
+        { id: "c", text: "Nebudu riskovat a vezmu si dva body", points: 2 }
+      ],
+      reactions: [
+        { when: { exactly: ["a"] }, text: "Gratulace myšičko🫶🏻🥳" },
+        { when: { exactly: ["b"] }, text: "Achjo, nesmíš věřit béčkařům🥲" },
+        { when: { exactly: ["c"] }, text: "Lepší vrabec v hrsti…" }
+      ]
+    },
+    {
+      id: "vztah",
+      type: "single",
+      points: 5,
+      text: "Jak dlouho trvá náš vztah?",
+      subtitle: "Počítáme ke dni 24. 12. 2026",
+      options: [
+        { id: "a", text: "(5 × 2) měsíců a (10/2) dnů", points: 0 },
+        { id: "b", text: "(14 − 3) měsíců a (2 × 3) dnů", points: 0 },
+        { id: "c", text: "(6 + 6) měsíců a (20/4) dnů", points: 0 },
+        { id: "d", text: "(22/2) měsíců a (3 + 2) dnů", points: 5, correct: true }
+      ],
+      reactions: [
+        { when: { exactly: ["d"] }, text: "Přesně tak, 11 měsíců a 5 dní s tebou ❤️" },
+        { when: { else: true }, text: "Budeme muset na té matice ještě zapracovat společně. Chce to soukromé doučování." }
+      ]
+    },
+    {
+      id: "dovca",
+      type: "text",
+      points: 6,
+      text: "",
+      parts: [
+        {
+          id: "desna",
+          prompt: "Jak se jmenovala vesnice v Libereckém kraji, kde jsme měli společnou dovču? Prosím nepodváděj🙏",
+          points: 3,
+          match: "desna"
+        },
+        {
+          id: "jezero",
+          prompt: "Jak se jmenovalo jezero na dovolené v Rakousku?",
+          points: 3,
+          match: "nezider"
+        }
+      ],
+      reactions: [
+        { when: { partsCorrect: ["desna", "jezero"] }, text: "Obě trefy. Moje cestovatelko ❤️" },
+        { when: { else: true }, text: "Myško, zase jsi něco netrefila? Takže soukromý doučko, ale tentokrát ze zeměpisu?😎" }
+      ]
+    },
+    {
+      id: "bistro",
+      type: "single",
+      points: 3,
+      text: "Jak se jmenovalo bistro, když jsme jeli v Orlických horách na elektrokolech?",
+      options: [
+        { id: "a", text: "Bistro - Deštná", points: 0 },
+        { id: "b", text: "Nahoře", points: 0 },
+        { id: "c", text: "Panorama", points: 0 },
+        { id: "d", text: "2 x b)", points: 3, correct: true }
+      ],
+      reactions: [
+        { when: { exactly: ["d"] }, text: "Hezky ses nenechala nachytat kočko😘" },
+        { when: { else: true }, text: "Ale ale ale, tady se někdo unáhlil." }
+      ]
+    },
+    {
+      id: "nejkrasnejsi",
+      type: "multi",
+      points: 3,
+      text: "Kdo je nejkrásnější na světě?",
+      subtitle: "(„vyber jednu možnost“)",
+      options: [
+        { id: "a", text: "Anna Fuksová", points: 0.5 },
+        { id: "b", text: "můj pupíček Anička", points: 0.5 },
+        { id: "c", text: "ďolík", points: 0.5 },
+        { id: "d", text: "Aňulka", points: 0.5 },
+        { id: "e", text: "Anina", points: 0.5 },
+        { id: "f", text: "Aďuška", points: 0.5 }
+      ],
+      reactions: [
+        { when: { exactly: ["a", "b", "c", "d", "e", "f"] }, text: "Jde vidět, že máš cit pro to vyhodnotit správné odpovědi 😉" },
+        { when: { else: true }, text: "Někdy je lepší neposlouchat zadání a řídit se intuicí a nelogikou tohoto testu😉" }
+      ]
+    },
+    {
+      id: "fotbal",
+      type: "rank",
+      points: 5,
+      text: "Kdo je nejlepší fotbalista světa? Seřaď pořadí sestupně – nahoře nejlepší, dole nejhorší.",
+      options: [
+        { id: "a", text: "Messi" },
+        { id: "b", text: "Ronaldo" },
+        { id: "c", text: "Adam Kotoun" },
+        { id: "d", text: "Jakub Staněk" }
+      ],
+      correctOrder: ["a", "c", "d", "b"],
+      rankTiers: [
+        { exact: true, points: 5 },
+        { topAnyOrder: ["a", "c"], points: 3.5 },
+        { first: "a", points: 2.5 }
+      ],
+      reactions: [
+        { when: { else: true }, text: "No ať už jsi prakticky zvolila cokoliv, je třeba dát Ronalda na poslední místo, to si je třeba pamatovat, jo? Ať si trošku prohloubíme girlfriend knowledge..." }
+      ]
+    },
+    {
+      id: "dusevni",
+      type: "multi",
+      points: 6,
+      text: "Doufám, že pokud jsi doteďka nenahnala body, tak tady je určitě naženeš. Otázka zní: Co je na Aňulce krásného z duševní stránky?",
+      options: [
+        { id: "a", text: "je nesmírně srdečná, hodná a loajální vůči svým lidem (někdy až moc)", points: 1.5, correct: true },
+        { id: "b", text: "není povrchní, vyhledává v mezilidských vztazích větší přesah", points: 1.5, correct: true },
+        { id: "c", text: "není sobecká, vždy myslí na ostatní, což je krásné (ale určitě se společně naučíme dávat i sebe na 1. místo, to je prostě proces, můj miláčku, a myslím, že je tam pokrok)", points: 1.5, correct: true },
+        { id: "d", text: "je to citlivý človíček, co má krásnou duši, a ve vztahu s tímto človíčkem se cítím velice komfortně, něžně, intimně a bezpečně", points: 1.5, correct: true }
+      ],
+      reactions: [
+        { when: { else: true }, text: "I když máme své ups and downs, což má asi každý vztah, je mi s tebou víc a víc dobře a jsem moc rád, že tě mám, pupíčku❤️" }
+      ]
+    },
+    {
+      id: "osloveni",
+      type: "rank",
+      points: 5,
+      text: "Jaké oslovení má fyzická osoba ve smyslu § 18 občanského zákoníku Adam Kotoun od Aňulky nejraději? (volil jsem co nejvíce neutrální zadání, ano?)",
+      options: [
+        { id: "a", text: "pupíček" },
+        { id: "b", text: "miláček" },
+        { id: "c", text: "Aďuška" },
+        { id: "d", text: "kokote, debile, dežo" }
+      ],
+      correctOrder: ["c", "b", "a", "d"],
+      correctOrders: [
+        ["c", "b", "a", "d"],
+        ["c", "a", "b", "d"]
+      ],
+      rankTiers: [
+        { exact: true, points: 5 }
+      ],
+      reactions: [
+        { when: { else: true }, text: "Ať už jsi to vyplnila jakkoliv, fakt nesnáším d)" }
+      ]
+    },
+    {
+      id: "milujeme",
+      type: "multi",
+      points: 4,
+      text: "Poslední otázka je: Milujeme se?",
+      options: [
+        { id: "a", text: "ANO!!!!", points: 4, correct: true },
+        { id: "b", text: "ANO!!!!!!!!!!!!!!!!!", points: 4, correct: true },
+        { id: "c", text: "ANO, CO TO JE DOPRDELE ZA OTÁZKU ADAME!", points: 4, correct: true },
+        { id: "d", text: "ANO, ANO a TISÍCKRÁT ANO", points: 4, correct: true }
+      ],
+      reactions: [
+        { when: { else: true }, text: "Miluju tě, Miláčku❤️" }
+      ]
+    }
+  ],
+
+  rewards: [
+    { id: "restaurace", name: "Večeře v restauraci", description: "Jídlo je základ, tak jsem zvědavej, na co vsadíš?", price: 20 },
+    { id: "vecere-adam", name: "Večeře, kterou vaří Adam", description: "Jídlo je základ, tak jsem zvědavej, na co vsadíš?", price: 20 },
+    { id: "kino", name: "Kino", description: "Film dle tvého výběru, myško", price: 20 },
+    { id: "keramika", name: "Keramika", description: "Zatvoříme si?", price: 25 },
+    { id: "snidane", name: "Snídaně do postele", description: "Ráno, kdy vstává jen jeden z nás. Hádej kdo.", price: 15 },
+    { id: "masaz", name: "Masáž – 45 minut", description: "Adamem Kotounem, dle uvážení Anny Fuksové", price: 15 },
+    { id: "po-22", name: "Aktivita co se standardně dělá po 22 hodině", description: "Tak toto by sis měla do listu stopro dát, pokud nedáš, nic nebude, přísahám.", price: 5 },
+    { id: "brusleni", name: "Společné bruslení", description: "Toto mi přijde jako skvělá aktivita, ostatně už jsme se o ní bavili🥰", price: 20 },
+    { id: "sport", name: "Společný sport", description: "V případě, že by sis chtěla v ten den zacvičit, nebo zaběhat atd., není problém, mělo by to tady taky být zahrnuté.", price: 10 }
+    /* Další odměnu přidáš zkopírováním objektu výše. Součet cen má být víc než 100, ať musí vybírat. */
+  ],
+
+  lowScoreGift: {
+    below: 45,
+    bonus: 8,
+    name: "Free poukaz – Největší kočka na světě",
+    description: "Skončila jsi pod 45 body, ale protože jsi největší kočka na světě, máš tady ode mě zdarma +8 bodů navíc do obchůdku ❤️",
+    priceLabel: "+8 bodů",
+    claimLabel: "Vyzvednout +8 bodů",
+    claimedLabel: "Vyzvednuto"
+  },
+
+  moneyBox: {
+    bonus: 20,
+    name: "Pokud jsi na tom bodově fakt bídně, klikni na toto políčko: MONEY",
+    description: "Je to krabička poslední záchrany — prosím použij ji v případě, že jsi na tom bodově fakt dost bídně a máš pocit, že je toho málo (budu u toho, takže to kdyžtak posoudím). Nebo když ti bude chybět fakt málo bodíků na nějakou aktivitu, tak za účelem koupě této aktivity ji taky můžeš využít.",
+    priceLabel: "+20 bodů",
+    claimLabel: "MONEY (+20 bodů)",
+    claimedLabel: "Vyzvednuto"
+  }
+};
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var state = {
+    screen: "intro",
+    qIndex: 0,
+    points: 0,
+    answers: {},
+    cart: [],
+    shopDone: false,
+    bonusClaimed: false,
+    moneyClaimed: false,
+    emailSent: false
+  };
+
+  var els = {
+    draft: document.getElementById("draftBanner"),
+    pointsBadge: document.getElementById("pointsBadge"),
+    ptsValue: document.getElementById("ptsValue"),
+    intro: document.getElementById("screen-intro"),
+    quiz: document.getElementById("screen-quiz"),
+    results: document.getElementById("screen-results"),
+    reaction: document.getElementById("screen-reaction"),
+    shop: document.getElementById("screen-shop"),
+    summary: document.getElementById("screen-summary"),
+    startBtn: document.getElementById("startBtn"),
+    introTotal: document.getElementById("introTotal"),
+    qPos: document.getElementById("qPos"),
+    qWorth: document.getElementById("qWorth"),
+    qText: document.getElementById("qText"),
+    qHint: document.getElementById("qHint"),
+    qOptions: document.getElementById("qOptions"),
+    confirmMulti: document.getElementById("confirmMulti"),
+    qNav: document.getElementById("qNav"),
+    reviewBox: document.getElementById("reviewBox"),
+    reviewScore: document.getElementById("reviewScore"),
+    reviewText: document.getElementById("reviewText"),
+    quizPrevBtn: document.getElementById("quizPrevBtn"),
+    quizNextBtn: document.getElementById("quizNextBtn"),
+    resultsList: document.getElementById("resultsList"),
+    resultsTotal: document.getElementById("resultsTotal"),
+    goShopBtn: document.getElementById("goShopBtn"),
+    reactEyebrow: document.getElementById("reactEyebrow"),
+    reactDelta: document.getElementById("reactDelta"),
+    reactText: document.getElementById("reactText"),
+    nextBtn: document.getElementById("nextBtn"),
+    remainPts: document.getElementById("remainPts"),
+    earnedPts: document.getElementById("earnedPts"),
+    rewardList: document.getElementById("rewardList"),
+    finishShop: document.getElementById("finishShop"),
+    dayList: document.getElementById("dayList"),
+    leftoverHint: document.getElementById("leftoverHint"),
+    backToShop: document.getElementById("backToShop"),
+    resetBtn: document.getElementById("resetBtn"),
+    sky: document.getElementById("sky")
+  };
+
+  var pendingReaction = null;
+  var questions = (CONFIG.questions || []).map(normalizeQuestion);
+  var rewards = CONFIG.rewards || [];
+
+  function normalizeQuestion(raw, index) {
+    var q = raw || {};
+    var options = (q.options || []).map(function (o, j) {
+      var opt = {
+        id: o.id || "o" + j,
+        text: o.text || "",
+        correct: !!o.correct,
+        bonus: !!o.bonus
+      };
+      if (typeof o.points === "number") opt.points = o.points;
+      return opt;
+    });
+    if (q.type === "all-correct") {
+      options.forEach(function (o) { o.correct = true; });
+    }
+    return {
+      id: q.id || "q" + index,
+      type: q.type || "single",
+      points: Number(q.points) || 0,
+      text: q.text || "",
+      hint: q.hint || "",
+      subtitle: q.subtitle || "",
+      noneButton: q.noneButton || "Tady nic není správně",
+      options: options,
+      parts: (q.parts || []).map(function (p, i) {
+        return {
+          id: p.id || ("p" + i),
+          prompt: p.prompt || "",
+          points: Number(p.points) || 0,
+          match: p.match
+        };
+      }),
+      correctOrder: (q.correctOrder || []).slice(),
+      correctOrders: (q.correctOrders || []).map(function (ord) { return (ord || []).slice(); }),
+      rankTiers: (q.rankTiers || []).map(function (t) {
+        var out = { points: Number(t.points) || 0 };
+        if (t.exact) out.exact = true;
+        if (t.first) out.first = t.first;
+        if (t.topAnyOrder) out.topAnyOrder = t.topAnyOrder.slice();
+        return out;
+      }),
+      reactions: q.reactions || {},
+      reaction: q.reaction,
+      score: q.score
+    };
+  }
+
+  function fmtNum(n) {
+    n = Number(n) || 0;
+    return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10).replace(".", ",");
+  }
+
+  function pointsWord(n) {
+    n = Number(n) || 0;
+    if (!Number.isInteger(n)) return fmtNum(n) + " bodu";
+    var abs = Math.abs(n);
+    if (abs === 1) return n + " bod";
+    if (abs >= 2 && abs <= 4) return n + " body";
+    return n + " bodů";
+  }
+
+  function totalAvailable() {
+    return questions.reduce(function (s, q) { return s + (Number(q.points) || 0); }, 0);
+  }
+
+  function fillIntroTotal() {
+    if (!els.introTotal) return;
+    els.introTotal.textContent = "V testu můžeš získat celkem " + pointsWord(totalAvailable()) + ".";
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(CONFIG.storageKey);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      state.screen = parsed.screen || "intro";
+      state.qIndex = Number(parsed.qIndex) || 0;
+      state.points = Number(parsed.points) || 0;
+      state.answers = parsed.answers || {};
+      state.cart = Array.isArray(parsed.cart) ? parsed.cart : [];
+      state.shopDone = !!parsed.shopDone;
+      state.bonusClaimed = !!parsed.bonusClaimed;
+      state.moneyClaimed = !!parsed.moneyClaimed;
+      state.emailSent = !!parsed.emailSent;
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function resetState() {
+    state = { screen: "intro", qIndex: 0, points: 0, answers: {}, cart: [], shopDone: false, bonusClaimed: false, moneyClaimed: false, emailSent: false };
+    pendingReaction = null;
+    try { localStorage.removeItem(CONFIG.storageKey); } catch (e) {}
+    render();
+  }
+
+  function spent() {
+    return state.cart.reduce(function (sum, id) {
+      var r = rewards.find(function (x) { return x.id === id; });
+      return sum + (r ? Number(r.price) || 0 : 0);
+    }, 0);
+  }
+
+  function lowScoreGift() {
+    return CONFIG.lowScoreGift || null;
+  }
+
+  function qualifiesLowScoreGift() {
+    var gift = lowScoreGift();
+    if (!gift) return false;
+    return Number(state.points) < Number(gift.below);
+  }
+
+  function bonusPoints() {
+    var gift = lowScoreGift();
+    if (!gift || !state.bonusClaimed || !qualifiesLowScoreGift()) return 0;
+    return Number(gift.bonus) || 0;
+  }
+
+  function moneyPoints() {
+    var box = CONFIG.moneyBox;
+    if (!box || !state.moneyClaimed) return 0;
+    return Number(box.bonus) || 0;
+  }
+
+  function spendableTotal() {
+    return (Number(state.points) || 0) + bonusPoints() + moneyPoints();
+  }
+
+  function remaining() {
+    return spendableTotal() - spent();
+  }
+
+  function showScreen(name) {
+    var map = {
+      intro: els.intro,
+      quiz: els.quiz,
+      reaction: els.reaction,
+      results: els.results,
+      shop: els.shop,
+      summary: els.summary
+    };
+    var order = ["intro", "quiz", "reaction", "results", "shop", "summary"];
+    var prev = showScreen.current;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prev === name || !prev || reduce) {
+      order.forEach(function (k) {
+        var on = k === name;
+        map[k].classList.toggle("hidden", !on);
+        map[k].classList.toggle("is-active", on);
+        map[k].classList.remove("is-leave", "is-enter");
+      });
+    } else {
+      var from = map[prev];
+      var to = map[name];
+      var fwd = order.indexOf(name) >= order.indexOf(prev);
+      to.classList.remove("hidden", "is-leave");
+      to.classList.add("is-enter", "is-active");
+      to.classList.toggle("dir-back", !fwd);
+      from.classList.add("is-leave");
+      from.classList.remove("is-active");
+      void to.offsetWidth;
+      to.classList.remove("is-enter");
+      var leaving = prev;
+      setTimeout(function () {
+        if (showScreen.current !== leaving && map[leaving]) {
+          map[leaving].classList.add("hidden");
+          map[leaving].classList.remove("is-leave", "dir-back");
+        }
+      }, 520);
+    }
+    showScreen.current = name;
+
+    var showPts = name !== "intro";
+    els.pointsBadge.classList.toggle("visible", showPts);
+    updatePointsDisplay();
+    updateStoryBar();
+  }
+
+  var displayedPoints = null;
+  function updatePointsDisplay() {
+    var target = spendableTotal();
+    if (displayedPoints === null || displayedPoints === target) {
+      displayedPoints = target;
+      els.ptsValue.textContent = pointsWord(target);
+      return;
+    }
+    var from = displayedPoints;
+    displayedPoints = target;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      els.ptsValue.textContent = pointsWord(target);
+      return;
+    }
+    els.pointsBadge.classList.remove("pts-pop");
+    void els.pointsBadge.offsetWidth;
+    els.pointsBadge.classList.add("pts-pop");
+    var start = performance.now();
+    var dur = 480;
+    function tick(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var val = t < 1 ? Math.round((from + (target - from) * eased) * 2) / 2 : target;
+      els.ptsValue.textContent = pointsWord(val);
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function updateStoryBar() {
+    var bar = document.getElementById("storyBar");
+    if (!bar) return;
+    var n = questions.length || 10;
+    if (bar.childElementCount !== n) {
+      bar.innerHTML = "";
+      for (var i = 0; i < n; i++) bar.appendChild(document.createElement("span"));
+    }
+    var filled = 0;
+    var current = -1;
+    if (state.screen === "shop" || state.screen === "summary") filled = n;
+    else if (state.screen === "reaction") filled = state.qIndex + 1;
+    else if (state.screen === "quiz") { filled = state.qIndex; current = state.qIndex; }
+    var segs = bar.children;
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].className = i < filled ? "done" : (i === current ? "now" : "");
+    }
+  }
+
+  function hasAnswer(id) {
+    var a = state.answers[id];
+    return !!(a && (Array.isArray(a.selected) || Array.isArray(a.parts)));
+  }
+
+  function frontierIndex() {
+    for (var i = 0; i < questions.length; i++) {
+      if (!hasAnswer(questions[i].id)) return i;
+    }
+    return questions.length;
+  }
+
+  function allAnswered() {
+    return questions.length > 0 && frontierIndex() === questions.length;
+  }
+
+  function clampIndex() {
+    var front = frontierIndex();
+    if (state.qIndex < 0) state.qIndex = 0;
+    if (front < questions.length && state.qIndex > front) state.qIndex = front;
+    if (front >= questions.length && state.qIndex > questions.length - 1) {
+      state.qIndex = Math.max(0, questions.length - 1);
+    }
+  }
+
+  function goToQuestion(i) {
+    var front = frontierIndex();
+    if (i < 0) return;
+    if (front < questions.length && i > front) return;
+    if (i >= questions.length) return;
+    if (i < front && !hasAnswer(questions[i].id)) return;
+    state.qIndex = i;
+    state.screen = "quiz";
+    saveState();
+    render();
+  }
+
+  function isOptionCorrect(q, opt) {
+    if (!opt) return false;
+    if (q.type === "all-correct") return true;
+    if (q.type === "none-correct") return opt.id === "__none__";
+    if (opt.bonus || opt.correct) return true;
+    var hasExplicit = q.options.some(function (o) { return o.correct || o.bonus; });
+    if (hasExplicit) return false;
+    if (typeof opt.points === "number") return opt.points > 0;
+    return false;
+  }
+
+  function render() {
+    if (CONFIG.draftMode) els.draft.classList.add("on");
+    else els.draft.classList.remove("on");
+    clampIndex();
+    if (state.screen === "quiz") renderQuiz();
+    else if (state.screen === "reaction") renderReaction();
+    else if (state.screen === "results") renderResults();
+    else if (state.screen === "shop") renderShop();
+    else if (state.screen === "summary") renderSummary();
+    else showScreen("intro");
+  }
+
+  function startQuiz() {
+    clampIndex();
+    if (state.shopDone) {
+      state.screen = "summary";
+    } else if (state.screen === "shop") {
+      state.screen = "shop";
+    } else if (allAnswered()) {
+      state.screen = "results";
+    } else {
+      state.qIndex = frontierIndex();
+      state.screen = "quiz";
+    }
+    saveState();
+    render();
+  }
+
+  function fillOptionButton(btn, opt) {
+    if (/^[a-z]$/i.test(opt.id)) {
+      var letter = document.createElement("span");
+      letter.className = "opt-letter";
+      letter.textContent = opt.id + ")";
+      var label = document.createElement("span");
+      label.textContent = opt.text;
+      btn.appendChild(letter);
+      btn.appendChild(label);
+    } else {
+      btn.textContent = opt.text;
+    }
+  }
+
+  function renderNav() {
+    var front = frontierIndex();
+    els.qNav.innerHTML = "";
+    var count = 0;
+    for (var i = 0; i < front; i++) {
+      if (!hasAnswer(questions[i].id)) continue;
+      count++;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String(i + 1);
+      b.setAttribute("aria-label", "Otázka " + (i + 1));
+      if (i === state.qIndex) b.classList.add("current");
+      (function (idx) {
+        b.addEventListener("click", function () { goToQuestion(idx); });
+      })(i);
+      els.qNav.appendChild(b);
+    }
+    els.qNav.classList.toggle("visible", count > 0);
+  }
+
+  function renderPager(reviewing) {
+    var front = frontierIndex();
+    var canPrev = state.qIndex > 0 && (reviewing || front > 0);
+    els.quizPrevBtn.classList.toggle("hidden", !canPrev);
+    els.quizPrevBtn.disabled = !canPrev;
+    var canNext = reviewing && state.qIndex < front;
+    // when all answered, front == length, can go forward until last, then to results
+    if (reviewing && front === questions.length && state.qIndex < questions.length - 1) canNext = true;
+    if (reviewing && front === questions.length && state.qIndex === questions.length - 1) {
+      els.quizNextBtn.textContent = "K výsledkům";
+      els.quizNextBtn.classList.remove("hidden");
+      els.quizNextBtn.disabled = false;
+      els.quizNextBtn.dataset.toResults = "1";
+    } else {
+      els.quizNextBtn.dataset.toResults = "0";
+      els.quizNextBtn.textContent = (reviewing && state.qIndex + 1 === front) ? "K aktuální otázce" : "Další";
+      els.quizNextBtn.classList.toggle("hidden", !canNext);
+      els.quizNextBtn.disabled = !canNext;
+    }
+  }
+
+  var rankWork = {};
+
+  function shuffledRankOrder(q) {
+    var ids = (q.options || []).map(function (o) { return o.id; });
+    var attempt, i, j, tmp, arr;
+    for (attempt = 0; attempt < 24; attempt++) {
+      arr = ids.slice();
+      for (i = arr.length - 1; i > 0; i--) {
+        j = Math.floor(Math.random() * (i + 1));
+        tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      if (!isAcceptedRankOrder(q, arr)) return arr;
+    }
+    if (!isAcceptedRankOrder(q, ids)) return ids.slice();
+    var accepted = acceptedRankOrders(q);
+    arr = (accepted[0] || ids).slice();
+    if (arr.length >= 2) {
+      tmp = arr[arr.length - 1];
+      arr[arr.length - 1] = arr[arr.length - 2];
+      arr[arr.length - 2] = tmp;
+    }
+    return arr;
+  }
+
+  function ensureRankOrder(q) {
+    if (rankWork[q.id] && rankWork[q.id].length) return rankWork[q.id];
+    rankWork[q.id] = shuffledRankOrder(q);
+    return rankWork[q.id];
+  }
+
+  function optionById(q, id) {
+    return (q.options || []).filter(function (o) { return o.id === id; })[0];
+  }
+
+  function moveRankItem(q, id, dir) {
+    if (hasAnswer(q.id)) return;
+    var arr = ensureRankOrder(q);
+    var i = arr.indexOf(id);
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    arr[i] = arr[j];
+    arr[j] = id;
+    renderQuiz();
+  }
+
+  function dropRankItem(q, fromId, toId) {
+    if (hasAnswer(q.id) || fromId === toId) return;
+    var arr = ensureRankOrder(q);
+    var from = arr.indexOf(fromId);
+    var to = arr.indexOf(toId);
+    if (from < 0 || to < 0) return;
+    arr.splice(from, 1);
+    arr.splice(to, 0, fromId);
+    renderQuiz();
+  }
+
+  function buildRankRows(q, order, reviewing, showButtons) {
+    var wrap = document.createElement("div");
+    wrap.className = "rank-list";
+    var accepted = acceptedRankOrders(q);
+    var hersIsAccepted = reviewing && isAcceptedRankOrder(q, order);
+    order.forEach(function (id, idx) {
+      var opt = optionById(q, id) || { id: id, text: id };
+      var row = document.createElement("div");
+      row.className = "rank-item";
+      row.dataset.id = id;
+      if (reviewing) {
+        var slotOk = hersIsAccepted || accepted.some(function (ord) { return ord[idx] === id; });
+        row.classList.add(slotOk ? "is-correct" : "is-wrong");
+      } else if (showButtons) {
+        row.classList.add("is-draggable");
+        row.setAttribute("draggable", "true");
+      }
+      var pos = document.createElement("span");
+      pos.className = "rank-pos";
+      pos.textContent = (idx + 1) + ".";
+      var name = document.createElement("span");
+      name.className = "rank-name";
+      name.textContent = (/^[a-z]$/i.test(opt.id) ? opt.id + ") " : "") + opt.text;
+      row.appendChild(pos);
+      row.appendChild(name);
+      if (showButtons && !reviewing) {
+        var btns = document.createElement("div");
+        btns.className = "rank-btns";
+        var up = document.createElement("button");
+        up.type = "button";
+        up.setAttribute("aria-label", "Posunout nahoru");
+        up.textContent = "▲";
+        up.disabled = idx === 0;
+        up.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          moveRankItem(q, id, -1);
+        });
+        var down = document.createElement("button");
+        down.type = "button";
+        down.setAttribute("aria-label", "Posunout dolů");
+        down.textContent = "▼";
+        down.disabled = idx === order.length - 1;
+        down.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          moveRankItem(q, id, 1);
+        });
+        btns.appendChild(up);
+        btns.appendChild(down);
+        row.appendChild(btns);
+        row.addEventListener("dragstart", function (ev) {
+          ev.dataTransfer.setData("text/plain", id);
+          ev.dataTransfer.effectAllowed = "move";
+          row.classList.add("is-dragging");
+        });
+        row.addEventListener("dragend", function () {
+          row.classList.remove("is-dragging");
+        });
+        row.addEventListener("dragover", function (ev) {
+          ev.preventDefault();
+          ev.dataTransfer.dropEffect = "move";
+        });
+        row.addEventListener("drop", function (ev) {
+          ev.preventDefault();
+          var fromId = ev.dataTransfer.getData("text/plain");
+          dropRankItem(q, fromId, id);
+        });
+      }
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+
+  function renderRankQuestion(q, reviewing) {
+    if (q.subtitle && !reviewing) {
+      els.qHint.textContent = q.subtitle;
+      els.qHint.classList.remove("hidden");
+    } else if (q.hint && CONFIG.draftMode && !reviewing) {
+      els.qHint.textContent = q.hint;
+      els.qHint.classList.remove("hidden");
+    } else {
+      els.qHint.classList.add("hidden");
+    }
+    els.qOptions.innerHTML = "";
+    var hers = reviewing
+      ? ((state.answers[q.id] && state.answers[q.id].selected) || []).slice()
+      : ensureRankOrder(q);
+    if (reviewing) {
+      var h1 = document.createElement("p");
+      h1.className = "rank-heading";
+      h1.textContent = "Tvoje pořadí";
+      els.qOptions.appendChild(h1);
+    }
+    els.qOptions.appendChild(buildRankRows(q, hers, reviewing, !reviewing));
+    if (reviewing) {
+      var keys = acceptedRankOrders(q);
+      keys.forEach(function (ord, ki) {
+        var h2 = document.createElement("p");
+        h2.className = "rank-heading";
+        h2.textContent = keys.length > 1 ? ("Správné pořadí " + (ki + 1)) : "Správné pořadí";
+        els.qOptions.appendChild(h2);
+        var key = buildRankRows(q, ord, false, false);
+        key.classList.add("rank-key");
+        els.qOptions.appendChild(key);
+      });
+    }
+    if (!reviewing) {
+      els.confirmMulti.classList.remove("hidden");
+      els.confirmMulti.disabled = false;
+      els.confirmMulti.textContent = "Potvrdit pořadí";
+    } else {
+      els.confirmMulti.classList.add("hidden");
+      els.confirmMulti.textContent = "Potvrdit výběr";
+    }
+  }
+
+  function renderTextQuestion(q, reviewing) {
+    if (q.subtitle && !reviewing) {
+      els.qHint.textContent = q.subtitle;
+      els.qHint.classList.remove("hidden");
+    } else if (q.hint && CONFIG.draftMode && !reviewing) {
+      els.qHint.textContent = q.hint;
+      els.qHint.classList.remove("hidden");
+    } else {
+      els.qHint.classList.add("hidden");
+    }
+    els.qOptions.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "text-parts";
+    var ansParts = reviewing && state.answers[q.id] && state.answers[q.id].parts
+      ? state.answers[q.id].parts
+      : [];
+    (q.parts || []).forEach(function (part) {
+      var saved = ansParts.filter(function (p) { return p.id === part.id; })[0];
+      var field = document.createElement("div");
+      field.className = "text-part";
+      if (reviewing && saved) field.classList.add(saved.correct ? "is-correct" : "is-wrong");
+      var lab = document.createElement("label");
+      lab.setAttribute("for", "text-part-" + part.id);
+      lab.textContent = part.prompt;
+      var input = document.createElement("input");
+      input.type = "text";
+      input.id = "text-part-" + part.id;
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("autocapitalize", "off");
+      input.setAttribute("spellcheck", "false");
+      if (reviewing) {
+        input.disabled = true;
+        input.value = saved ? saved.value : "";
+      } else {
+        input.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            confirmMulti();
+          }
+        });
+      }
+      field.appendChild(lab);
+      field.appendChild(input);
+      wrap.appendChild(field);
+    });
+    els.qOptions.appendChild(wrap);
+    if (!reviewing) {
+      els.confirmMulti.classList.remove("hidden");
+      els.confirmMulti.disabled = false;
+      els.confirmMulti.textContent = "Potvrdit odpověď";
+    } else {
+      els.confirmMulti.classList.add("hidden");
+      els.confirmMulti.textContent = "Potvrdit výběr";
+    }
+  }
+
+  function renderQuiz() {
+    var q = questions[state.qIndex];
+    if (!q) {
+      state.screen = allAnswered() ? "results" : "shop";
+      saveState();
+      render();
+      return;
+    }
+    showScreen("quiz");
+    var reviewing = hasAnswer(q.id);
+    els.qPos.textContent = "Otázka " + (state.qIndex + 1) + " z " + questions.length;
+    els.qWorth.textContent = "Za tuto otázku až " + pointsWord(q.points);
+    els.qText.textContent = q.text;
+    els.qText.classList.toggle("is-empty", !q.text);
+    if (q.type === "text") {
+      renderTextQuestion(q, reviewing);
+      if (reviewing) {
+        var ansT = state.answers[q.id];
+        els.reviewBox.classList.remove("hidden");
+        els.reviewScore.textContent = "Získala jsi " + fmtNum(ansT.awarded) + " z " + pointsWord(q.points);
+        els.reviewText.textContent = ansT.text || pickReaction(q, ansT);
+      } else {
+        els.reviewBox.classList.add("hidden");
+      }
+      renderNav();
+      renderPager(reviewing);
+      return;
+    }
+    if (q.type === "rank") {
+      renderRankQuestion(q, reviewing);
+      if (reviewing) {
+        var ansR = state.answers[q.id];
+        els.reviewBox.classList.remove("hidden");
+        els.reviewScore.textContent = "Získala jsi " + fmtNum(ansR.awarded) + " z " + pointsWord(q.points);
+        els.reviewText.textContent = ansR.text || pickReaction(q, ansR);
+      } else {
+        els.reviewBox.classList.add("hidden");
+      }
+      renderNav();
+      renderPager(reviewing);
+      return;
+    }
+    if (q.subtitle && !reviewing) {
+      els.qHint.textContent = q.subtitle;
+      els.qHint.classList.remove("hidden");
+    } else if (q.hint && CONFIG.draftMode && !reviewing) {
+      els.qHint.textContent = q.hint;
+      els.qHint.classList.remove("hidden");
+    } else {
+      els.qHint.classList.add("hidden");
+    }
+
+    multiSel = {};
+    els.qOptions.innerHTML = "";
+    var selected = reviewing ? (state.answers[q.id].selected || []) : [];
+    var opts = q.options.slice();
+    if (q.type === "none-correct") {
+      opts = opts.concat([{ id: "__none__", text: q.noneButton }]);
+    }
+    opts.forEach(function (opt) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt" + (opt.id === "__none__" ? " none-btn" : "");
+      btn.dataset.id = opt.id;
+      fillOptionButton(btn, opt);
+      if (reviewing) {
+        var picked = selected.indexOf(opt.id) !== -1;
+        var ok = isOptionCorrect(q, opt);
+        btn.classList.add("locked");
+        btn.disabled = true;
+        if (picked && ok) btn.classList.add("is-correct", "selected");
+        else if (picked && !ok && typeof opt.points === "number" && opt.points > 0) btn.classList.add("selected");
+        else if (picked && !ok) btn.classList.add("is-wrong", "selected");
+        else if (!picked && ok) btn.classList.add("is-missed");
+      } else {
+        btn.addEventListener("click", function () { onOption(q, opt.id); });
+      }
+      els.qOptions.appendChild(btn);
+    });
+
+    els.confirmMulti.textContent = "Potvrdit výběr";
+    if (!reviewing && q.type === "multi") {
+      els.confirmMulti.classList.remove("hidden");
+      els.confirmMulti.disabled = true;
+    } else {
+      els.confirmMulti.classList.add("hidden");
+    }
+
+    if (reviewing) {
+      var ans = state.answers[q.id];
+      els.reviewBox.classList.remove("hidden");
+      els.reviewScore.textContent = "Získala jsi " + fmtNum(ans.awarded) + " z " + pointsWord(q.points);
+      els.reviewText.textContent = ans.text || pickReaction(q, ans);
+    } else {
+      els.reviewBox.classList.add("hidden");
+    }
+
+    renderNav();
+    renderPager(reviewing);
+  }
+
+  function formatAnswers(q, selected, ans) {
+    if (q.type === "text") {
+      var parts = (ans && ans.parts) || [];
+      if (!parts.length) return "Nezodpovězeno";
+      return parts.map(function (p) {
+        var val = (p.value || "").trim();
+        return val ? val : "—";
+      }).join("; ");
+    }
+    if (q.type === "rank") {
+      if (!selected || !selected.length) return "Nezodpovězeno";
+      return selected.map(function (id) {
+        var opt = q.options.filter(function (o) { return o.id === id; })[0];
+        return opt ? ((/^[a-z]$/i.test(opt.id) ? opt.id + ") " : "") + opt.text) : id;
+      }).join(" → ");
+    }
+    if (!selected || !selected.length) return "Nezodpovězeno";
+    return selected.map(function (id) {
+      if (id === "__none__") return q.noneButton;
+      var opt = q.options.filter(function (o) { return o.id === id; })[0];
+      if (!opt) return id;
+      return (/^[a-z]$/i.test(opt.id) ? opt.id + ") " : "") + opt.text;
+    }).join(", ");
+  }
+
+  function renderResults() {
+    showScreen("results");
+    els.resultsTotal.textContent = "Celkem " + fmtNum(state.points) + " z " + pointsWord(totalAvailable());
+    els.resultsList.innerHTML = "";
+    questions.forEach(function (q, i) {
+      var ans = state.answers[q.id] || { selected: [], awarded: 0, text: "Bez odpovědi — tentokrát bez bodů." };
+      var item = document.createElement("article");
+      item.className = "review-item";
+      var h = document.createElement("div");
+      h.className = "eyebrow";
+      h.textContent = "Otázka " + (i + 1);
+      var title = document.createElement("h3");
+      title.textContent = q.text;
+      var pts = document.createElement("p");
+      pts.className = "rev-pts";
+      pts.textContent = fmtNum(ans.awarded || 0) + " z " + pointsWord(q.points);
+      var picks = document.createElement("p");
+      picks.className = "rev-ans";
+      picks.textContent = "Tvoje odpověď: " + formatAnswers(q, ans.selected, ans);
+      var react = document.createElement("p");
+      react.className = "rev-react";
+      react.textContent = ans.text || pickReaction(q, ans);
+      item.appendChild(h);
+      item.appendChild(title);
+      item.appendChild(pts);
+      item.appendChild(picks);
+      item.appendChild(react);
+      els.resultsList.appendChild(item);
+    });
+  }
+
+  var multiSel = {};
+
+  function onOption(q, optId) {
+    if (q.type === "multi") {
+      multiSel[optId] = !multiSel[optId];
+      Array.prototype.forEach.call(els.qOptions.querySelectorAll(".opt"), function (btn) {
+        btn.classList.toggle("selected", !!multiSel[btn.dataset.id]);
+      });
+      els.confirmMulti.disabled = !Object.keys(multiSel).some(function (k) { return multiSel[k]; });
+      return;
+    }
+    settleQuestion(q, [optId]);
+  }
+
+  function readTextValues(q) {
+    var values = {};
+    (q.parts || []).forEach(function (part) {
+      var input = document.getElementById("text-part-" + part.id);
+      values[part.id] = input ? input.value : "";
+    });
+    return values;
+  }
+
+  function confirmMulti() {
+    var q = questions[state.qIndex];
+    if (!q) return;
+    if (q.type === "text") {
+      if (hasAnswer(q.id)) return;
+      settleQuestion(q, readTextValues(q));
+      return;
+    }
+    if (q.type === "rank") {
+      if (hasAnswer(q.id)) return;
+      settleQuestion(q, ensureRankOrder(q).slice());
+      return;
+    }
+    var selected = Object.keys(multiSel).filter(function (k) { return multiSel[k]; });
+    if (!selected.length) return;
+    settleQuestion(q, selected);
+  }
+
+  function settleQuestion(q, selectedIds) {
+    if (state.answers[q.id]) return;
+    var result = scoreQuestion(q, selectedIds);
+    var text = pickReaction(q, result);
+    state.answers[q.id] = {
+      selected: result.selected || selectedIds,
+      awarded: result.awarded,
+      kind: result.kind,
+      text: text,
+      parts: result.parts || null,
+      partsCorrect: result.partsCorrect || []
+    };
+    state.points += result.awarded;
+    pendingReaction = {
+      kind: result.kind,
+      awarded: result.awarded,
+      text: text
+    };
+    multiSel = {};
+    state.screen = "reaction";
+    saveState();
+    render();
+  }
+
+  function selectedList(ids) {
+    return (ids || []).filter(function (id) { return id && id !== "__none__"; });
+  }
+
+  function kindFromAward(q, awarded) {
+    var max = Number(q.points) || 0;
+    if (awarded <= 0) return "wrong";
+    if (max && awarded >= max) return "correct";
+    return "partial";
+  }
+
+
+  function stripDiacritics(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function normalizeAnswerText(s) {
+    return stripDiacritics(s)
+      .toLowerCase()
+      .replace(/[.,;:!?„“"“”'`´()[\]{}]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function matchDesna(raw) {
+    var n = normalizeAnswerText(raw);
+    if (!n) return false;
+    if (/(^|\s)destn(a|e|ou|y|i)?(\s|$)/.test(n)) return false;
+    n = n.replace(/^(v|ve|u|na|do)\s+/, "");
+    return /^(desn(a|e|ou))$/.test(n);
+  }
+
+  function matchNezider(raw) {
+    var n = normalizeAnswerText(raw);
+    if (!n) return false;
+    n = n.replace(/\bjezer[ao]\b/g, " ").replace(/\s+/g, " ").trim();
+    var compact = n.replace(/\s+/g, "");
+    var accepted = {
+      neziderke: true,
+      neziderske: true,
+      neizderske: true,
+      neusiedler: true,
+      neusiedlersee: true
+    };
+    return !!accepted[compact];
+  }
+
+  var TEXT_MATCHERS = { desna: matchDesna, nezider: matchNezider };
+
+  function scoreTextQuestion(q, values) {
+    var partsOut = [];
+    var awarded = 0;
+    (q.parts || []).forEach(function (part, i) {
+      var raw = "";
+      if (Array.isArray(values)) raw = values[i] != null ? String(values[i]) : "";
+      else if (values && typeof values === "object") {
+        raw = values[part.id] != null ? String(values[part.id]) : (values[i] != null ? String(values[i]) : "");
+      }
+      var ok = false;
+      if (typeof part.match === "function") ok = !!part.match(raw);
+      else if (typeof part.match === "string" && TEXT_MATCHERS[part.match]) ok = !!TEXT_MATCHERS[part.match](raw);
+      var pts = ok ? (Number(part.points) || 0) : 0;
+      awarded += pts;
+      partsOut.push({ id: part.id, value: raw, correct: ok, awarded: pts });
+    });
+    var cap = Number(q.points);
+    if (cap > 0) awarded = Math.min(cap, Math.max(0, awarded));
+    return {
+      awarded: awarded,
+      kind: kindFromAward(q, awarded),
+      selected: partsOut.map(function (p) { return p.value; }),
+      parts: partsOut,
+      partsCorrect: partsOut.filter(function (p) { return p.correct; }).map(function (p) { return p.id; })
+    };
+  }
+
+  function ordersEqual(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function topIsAnyOrder(selected, ids) {
+    if (!ids || !ids.length || !selected || selected.length < ids.length) return false;
+    var top = selected.slice(0, ids.length).slice().sort();
+    var want = ids.slice().sort();
+    return ordersEqual(top, want);
+  }
+
+  function acceptedRankOrders(q) {
+    var list = [];
+    function add(ord) {
+      if (!ord || !ord.length) return;
+      var dup = list.some(function (o) { return ordersEqual(o, ord); });
+      if (!dup) list.push(ord.slice());
+    }
+    if (q.correctOrders && q.correctOrders.length) {
+      q.correctOrders.forEach(add);
+    }
+    add(q.correctOrder);
+    if (!list.length) add((q.options || []).map(function (o) { return o.id; }));
+    return list;
+  }
+
+  function isAcceptedRankOrder(q, selected) {
+    return acceptedRankOrders(q).some(function (ord) { return ordersEqual(selected, ord); });
+  }
+
+  function scoreRankQuestion(q, order) {
+    var selected = Array.isArray(order) ? order.slice() : [];
+    var accepted = acceptedRankOrders(q);
+    var correct = accepted.length ? accepted[0].slice() : [];
+    var tiers = (q.rankTiers || []).slice().sort(function (a, b) {
+      return (Number(b.points) || 0) - (Number(a.points) || 0);
+    });
+    var awarded = 0;
+    for (var i = 0; i < tiers.length; i++) {
+      var t = tiers[i];
+      var ok = false;
+      if (t.exact) ok = isAcceptedRankOrder(q, selected);
+      else if (t.topAnyOrder) ok = topIsAnyOrder(selected, t.topAnyOrder);
+      else if (t.first) ok = selected[0] === t.first;
+      if (ok) {
+        awarded = Number(t.points) || 0;
+        break;
+      }
+    }
+    if (!tiers.length && isAcceptedRankOrder(q, selected)) awarded = Number(q.points) || 0;
+    var cap = Number(q.points);
+    if (cap > 0) awarded = Math.min(cap, Math.max(0, awarded));
+    else awarded = Math.max(0, awarded);
+    return {
+      awarded: awarded,
+      kind: kindFromAward(q, awarded),
+      selected: selected,
+      correctOrder: correct
+    };
+  }
+
+  function scoreQuestion(q, selectedIds) {
+    if (q.type === "text") return scoreTextQuestion(q, selectedIds);
+    if (q.type === "rank") return scoreRankQuestion(q, selectedIds);
+    var selected = selectedList(selectedIds);
+    if (q.type === "none-correct") {
+      if (selectedIds.length === 1 && selectedIds[0] === "__none__") {
+        return { awarded: q.points, kind: "none", selected: selected };
+      }
+      return { awarded: 0, kind: "wrong", selected: selected };
+    }
+
+    if (typeof q.score === "function") {
+      var custom = q.score(selected, q);
+      if (typeof custom === "number") custom = { awarded: custom };
+      custom = custom || {};
+      custom.selected = selected;
+      if (custom.awarded == null) custom.awarded = 0;
+      if (!custom.kind) custom.kind = kindFromAward(q, custom.awarded);
+      return custom;
+    }
+
+    var usesPoints = q.options.some(function (o) { return typeof o.points === "number"; });
+    if (usesPoints) {
+      var awarded = 0;
+      selected.forEach(function (id) {
+        var o = q.options.filter(function (x) { return x.id === id; })[0];
+        if (o && typeof o.points === "number") awarded += o.points;
+      });
+      awarded = Math.max(0, awarded);
+      var cap = Number(q.points);
+      if (cap > 0) awarded = Math.min(cap, awarded);
+      return { awarded: awarded, kind: kindFromAward(q, awarded), selected: selected };
+    }
+
+    if (q.type === "wrong-bonus") {
+      var bonusHit = selectedIds.some(function (id) {
+        return q.options.some(function (o) { return o.id === id && o.bonus; });
+      });
+      if (bonusHit) return { awarded: q.points, kind: "bonus", selected: selected };
+      var correctHit = selectedIds.some(function (id) {
+        return q.options.some(function (o) { return o.id === id && o.correct; });
+      });
+      if (correctHit) {
+        var half = Math.round(q.points * 2 / 3);
+        return { awarded: half, kind: "correct", selected: selected };
+      }
+      return { awarded: 0, kind: "wrong", selected: selected };
+    }
+
+    if (q.type === "multi") {
+      var correctIds = q.options.filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+      var right = selected.filter(function (id) { return correctIds.indexOf(id) !== -1; }).length;
+      var extras = selected.filter(function (id) { return correctIds.indexOf(id) === -1; }).length;
+      if (correctIds.length && right === correctIds.length && extras === 0) {
+        return { awarded: q.points, kind: "correct", selected: selected };
+      }
+      var raw = correctIds.length ? (right - extras) / correctIds.length : 0;
+      var multiAwarded = Math.max(0, Math.round(q.points * raw));
+      return { awarded: multiAwarded, kind: multiAwarded > 0 ? "partial" : "wrong", selected: selected };
+    }
+
+    var ok = selectedIds.some(function (id) {
+      return q.options.some(function (o) { return o.id === id && o.correct; });
+    });
+    if (ok) return { awarded: q.points, kind: "correct", selected: selected };
+    return { awarded: 0, kind: "wrong", selected: selected };
+  }
+
+  function matchWhen(when, ctx) {
+    if (!when) return false;
+    if (when.else) return true;
+    var sel = (ctx.selected || []).slice().sort();
+    var has = function (id) { return sel.indexOf(id) !== -1; };
+    if (when.exactly) {
+      var ex = when.exactly.slice().sort();
+      if (ex.length !== sel.length) return false;
+      for (var i = 0; i < ex.length; i++) if (ex[i] !== sel[i]) return false;
+    }
+    if (when.includesAll) {
+      if (!when.includesAll.every(has)) return false;
+    }
+    if (when.includes) {
+      var inc = Array.isArray(when.includes) ? when.includes : [when.includes];
+      if (!inc.every(has)) return false;
+    }
+    if (when.excludes) {
+      var exc = Array.isArray(when.excludes) ? when.excludes : [when.excludes];
+      if (exc.some(has)) return false;
+    }
+    if (when.kind && when.kind !== ctx.kind) return false;
+    if (typeof when.minAwarded === "number" && ctx.awarded < when.minAwarded) return false;
+    if (typeof when.maxAwarded === "number" && ctx.awarded > when.maxAwarded) return false;
+    if (when.partsCorrect) {
+      var pc = (ctx.partsCorrect || []).slice().sort();
+      var want = when.partsCorrect.slice().sort();
+      if (pc.length !== want.length) return false;
+      for (var pi = 0; pi < want.length; pi++) if (pc[pi] !== want[pi]) return false;
+    }
+    return true;
+  }
+
+  function pickReaction(q, result) {
+    var selected = (result && result.selected) ? result.selected : [];
+    var ctx = {
+      selected: selected,
+      awarded: result ? result.awarded : 0,
+      kind: result ? result.kind : "",
+      has: function (id) { return selected.indexOf(id) !== -1; },
+      partsCorrect: (result && result.partsCorrect) || []
+    };
+    if (typeof q.reaction === "function") {
+      var customText = q.reaction(ctx, q);
+      if (customText) return customText;
+    }
+    var rules = Array.isArray(q.reactions) ? q.reactions : null;
+    if (rules) {
+      for (var i = 0; i < rules.length; i++) {
+        if (matchWhen(rules[i].when, ctx)) return rules[i].text;
+      }
+    }
+    var r = (!rules && q.reactions) || {};
+    var kind = ctx.kind;
+    if (r[kind]) return r[kind];
+    if (kind === "correct" || kind === "none" || kind === "bonus") {
+      return "Máš to. Body jsou tvoje.";
+    }
+    if (kind === "partial") return "Skoro. Něco z toho sedí.";
+    return "Tentokrát bez bodů. Nevadí, jdeme dál.";
+  }
+
+  function renderReaction() {
+    var data = pendingReaction;
+    if (!data) {
+      var q = questions[state.qIndex];
+      var ans = q && state.answers[q.id];
+      if (ans) {
+        data = { kind: ans.kind, awarded: ans.awarded, text: ans.text || pickReaction(q, ans) };
+      } else {
+        state.screen = "quiz";
+        renderQuiz();
+        return;
+      }
+    }
+    showScreen("reaction");
+    var labels = { correct: "Správně", none: "Přesně tak", bonus: "Chyták trefil", partial: "Skoro", wrong: "Jinak" };
+    els.reactEyebrow.textContent = labels[data.kind] || "Odpověď";
+    els.reactDelta.textContent = data.awarded > 0 ? "+" + pointsWord(data.awarded) : "0 bodů";
+    els.reactText.textContent = data.text;
+    var last = state.qIndex >= questions.length - 1;
+    els.nextBtn.textContent = last ? "Jít do obchůdku" : "Další otázka";
+  }
+
+  function goNext() {
+    pendingReaction = null;
+    if (state.qIndex < questions.length - 1) {
+      state.qIndex += 1;
+      state.screen = "quiz";
+    } else {
+      state.screen = "shop";
+    }
+    saveState();
+    render();
+  }
+
+  function quizGoPrev() {
+    if (state.qIndex > 0) goToQuestion(state.qIndex - 1);
+  }
+
+  function quizGoNext() {
+    if (els.quizNextBtn.dataset.toResults === "1") {
+      state.screen = "results";
+      saveState();
+      render();
+      return;
+    }
+    var front = frontierIndex();
+    if (state.qIndex < front) goToQuestion(state.qIndex + 1);
+  }
+
+  function renderShop() {
+    showScreen("shop");
+    els.earnedPts.textContent = fmtNum(spendableTotal());
+    els.remainPts.textContent = fmtNum(remaining());
+    els.rewardList.innerHTML = "";
+    if (qualifiesLowScoreGift()) {
+      var gift = lowScoreGift();
+      var claimed = !!state.bonusClaimed;
+      var giftItem = document.createElement("article");
+      giftItem.className = "reward gift" + (claimed ? " owned" : "");
+      giftItem.id = "lowScoreGift";
+      giftItem.innerHTML =
+        "<h3></h3><div class=\"price\"></div><p></p>" +
+        "<button type=\"button\" class=\"btn " + (claimed ? "btn-ghost" : "btn-primary") + "\"></button>";
+      giftItem.querySelector("h3").textContent = gift.name;
+      giftItem.querySelector(".price").textContent = gift.priceLabel || ("+" + fmtNum(gift.bonus) + " bodů");
+      giftItem.querySelector("p").textContent = gift.description || "";
+      var giftBtn = giftItem.querySelector("button");
+      giftBtn.textContent = claimed ? (gift.claimedLabel || "Vyzvednuto") : (gift.claimLabel || "Vyzvednout");
+      giftBtn.disabled = claimed;
+      giftBtn.addEventListener("click", claimLowScoreGift);
+      els.rewardList.appendChild(giftItem);
+    }
+    rewards.forEach(function (r) {
+      var owned = state.cart.indexOf(r.id) !== -1;
+      var canBuy = !owned && remaining() >= (Number(r.price) || 0);
+      var item = document.createElement("article");
+      item.className = "reward" + (owned ? " owned" : "");
+      item.innerHTML =
+        "<h3></h3><div class=\"price\"></div><p></p>" +
+        "<button type=\"button\" class=\"btn " + (owned ? "btn-ghost" : "btn-primary") + "\"></button>";
+      item.querySelector("h3").textContent = r.name;
+      item.querySelector(".price").textContent = pointsWord(Number(r.price) || 0);
+      item.querySelector("p").textContent = r.description || "";
+      var btn = item.querySelector("button");
+      btn.textContent = owned ? "Na seznamu ✓" : "Přidat na seznam";
+      btn.disabled = !owned && !canBuy;
+      if (owned) {
+        btn.setAttribute("aria-label", "Odebrat ze seznamu");
+        btn.title = "Odebrat ze seznamu";
+        btn.addEventListener("mouseenter", function () { btn.textContent = "Odebrat ze seznamu"; });
+        btn.addEventListener("mouseleave", function () { btn.textContent = "Na seznamu ✓"; });
+      } else {
+        btn.removeAttribute("aria-label");
+        btn.removeAttribute("title");
+      }
+      btn.addEventListener("click", function () { toggleReward(r.id); });
+      els.rewardList.appendChild(item);
+    });
+    renderMoneyBox();
+  }
+
+  function claimLowScoreGift() {
+    if (!qualifiesLowScoreGift() || state.bonusClaimed) return;
+    state.bonusClaimed = true;
+    state.emailSent = false;
+    saveState();
+    renderShop();
+    updatePointsDisplay();
+  }
+
+  function renderMoneyBox() {
+    var host = document.getElementById("moneyBox");
+    if (!host) return;
+    host.innerHTML = "";
+    var box = CONFIG.moneyBox;
+    if (!box) return;
+    var claimed = !!state.moneyClaimed;
+    var item = document.createElement("article");
+    item.className = "reward money" + (claimed ? " owned" : "");
+    item.id = "moneyCard";
+    item.innerHTML =
+      "<h3></h3><div class=\"price\"></div><p></p>" +
+      "<button type=\"button\" class=\"btn " + (claimed ? "btn-ghost" : "btn-gold") + "\"></button>";
+    item.querySelector("h3").textContent = box.name;
+    item.querySelector(".price").textContent = box.priceLabel || ("+" + fmtNum(box.bonus) + " bodů");
+    item.querySelector("p").textContent = box.description || "";
+    var btn = item.querySelector("button");
+    btn.textContent = claimed ? (box.claimedLabel || "Vyzvednuto") : (box.claimLabel || "MONEY");
+    btn.disabled = claimed;
+    btn.addEventListener("click", claimMoneyBox);
+    host.appendChild(item);
+  }
+
+  function claimMoneyBox() {
+    if (!CONFIG.moneyBox || state.moneyClaimed) return;
+    state.moneyClaimed = true;
+    state.emailSent = false;
+    saveState();
+    renderShop();
+    updatePointsDisplay();
+  }
+
+  function toggleReward(id) {
+    var i = state.cart.indexOf(id);
+    if (i !== -1) {
+      state.cart.splice(i, 1);
+    } else {
+      var r = rewards.find(function (x) { return x.id === id; });
+      if (!r || remaining() < (Number(r.price) || 0)) return;
+      state.cart.push(id);
+    }
+    state.emailSent = false;
+    saveState();
+    renderShop();
+  }
+
+  function finishShop() {
+    state.shopDone = true;
+    state.screen = "summary";
+    saveState();
+    render();
+  }
+
+  function renderSummary() {
+    showScreen("summary");
+    els.dayList.innerHTML = "";
+    var chosen = state.cart.map(function (id) {
+      return rewards.find(function (x) { return x.id === id; });
+    }).filter(Boolean);
+    if (!chosen.length) {
+      var empty = document.createElement("li");
+      empty.textContent = "Zatím nic — i volný den s Adamem je plán.";
+      els.dayList.appendChild(empty);
+    } else {
+      chosen.forEach(function (r) {
+        var li = document.createElement("li");
+        li.textContent = r.name;
+        els.dayList.appendChild(li);
+      });
+    }
+    var left = remaining();
+    els.leftoverHint.textContent = left > 0
+      ? "Zbývá ti ještě " + pointsWord(left) + ". Třeba z nich Adam něco vymyslí."
+      : "Body jsou pryč, den je tvůj.";
+    updateSendAdamLink();
+  }
+
+  function chosenRewards() {
+    return state.cart.map(function (id) {
+      return rewards.find(function (x) { return x.id === id; });
+    }).filter(Boolean);
+  }
+
+  function listEmailBody() {
+    var lines = [];
+    var chosen = chosenRewards();
+    lines.push("Ahoj Adame,");
+    lines.push("");
+    lines.push("posílám ti svůj seznam z testu.");
+    lines.push("");
+    lines.push("Vybrané položky:");
+    if (!chosen.length) {
+      lines.push("- (zatím nic)");
+    } else {
+      chosen.forEach(function (r) {
+        lines.push("- " + r.name + " — " + pointsWord(Number(r.price) || 0));
+      });
+    }
+    lines.push("");
+    lines.push("Body z testu: " + pointsWord(Number(state.points) || 0));
+    lines.push("Free poukaz +8 bodů: " + (bonusPoints() > 0 ? "využila" : "nevyužila"));
+    lines.push("MONEY +20 bodů: " + (moneyPoints() > 0 ? "využila" : "nevyužila"));
+    lines.push("Body celkem k utracení: " + pointsWord(spendableTotal()));
+    lines.push("Utraceno: " + pointsWord(spent()));
+    lines.push("Zbylo: " + pointsWord(remaining()));
+    lines.push("");
+    lines.push("Anička");
+    return lines.join("\n");
+  }
+
+  function mailtoHref() {
+    var email = CONFIG.recipientEmail || "a.kotoun10@gmail.com";
+    var subject = CONFIG.mailSubject || "Aniččin seznam přání z testu ❤️";
+    return "mailto:" + email
+      + "?subject=" + encodeURIComponent(subject)
+      + "&body=" + encodeURIComponent(listEmailBody());
+  }
+
+  function updateSendAdamLink() {
+    var link = document.getElementById("mailtoFallback");
+    if (link) link.href = mailtoHref();
+    var btn = document.getElementById("sendAdamBtn");
+    var status = document.getElementById("sendStatus");
+    if (!btn) return;
+    sending = false;
+    btn.disabled = false;
+    if (state.emailSent) {
+      btn.textContent = "Odesláno Adamovi ❤️";
+      btn.classList.add("is-sent");
+      btn.disabled = true;
+      setSendStatus("Seznam je u Adama. Nemusíš nic dalšího dělat.", false);
+    } else {
+      btn.textContent = "Zaslat Adamovi";
+      btn.classList.remove("is-sent");
+      if (status) { status.classList.add("hidden"); status.textContent = ""; }
+      if (link) link.classList.add("hidden");
+    }
+  }
+
+  var sending = false;
+
+  function setSendStatus(text, isError) {
+    var status = document.getElementById("sendStatus");
+    if (!status) return;
+    status.textContent = text;
+    status.classList.toggle("is-error", !!isError);
+    status.classList.remove("hidden");
+  }
+
+  function submitPayload() {
+    var chosen = chosenRewards();
+    var items = chosen.length
+      ? chosen.map(function (r) { return "• " + r.name + " — " + pointsWord(Number(r.price) || 0); }).join("\n")
+      : "(zatím nic)";
+    return {
+      "_subject": CONFIG.mailSubject || "Aniččin seznam přání z testu ❤️",
+      "_captcha": "false",
+      "_template": "box",
+      "Vybrané položky": items,
+      "Body z testu": pointsWord(Number(state.points) || 0),
+      "Free poukaz +8 bodů": bonusPoints() > 0 ? "využila" : "nevyužila",
+      "MONEY +20 bodů": moneyPoints() > 0 ? "využila" : "nevyužila",
+      "Body celkem k utracení": pointsWord(spendableTotal()),
+      "Utraceno": pointsWord(spent()),
+      "Zbylo": pointsWord(remaining())
+    };
+  }
+
+  function sendFailed(reason) {
+    sending = false;
+    var btn = document.getElementById("sendAdamBtn");
+    var link = document.getElementById("mailtoFallback");
+    if (btn) { btn.disabled = false; btn.textContent = "Zkusit znovu poslat Adamovi"; }
+    if (link) { link.href = mailtoHref(); link.classList.remove("hidden"); }
+    setSendStatus("Odeslání na pozadí se nepovedlo. Pošli to přes e-mail níže, nebo si seznam zkopíruj.", true);
+    window.__lastSendError = reason || "error";
+    if (CONFIG.autoOpenMailtoOnFail) {
+      setTimeout(function () {
+        try { window.location.href = mailtoHref(); } catch (e) {}
+      }, 600);
+    }
+  }
+
+  function sendToAdam() {
+    if (sending || state.emailSent) return;
+    sending = true;
+    var btn = document.getElementById("sendAdamBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Odesílám Adamovi…"; }
+    setSendStatus("Odesílám Adamovi…", false);
+    var done = false;
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      if (controller) { try { controller.abort(); } catch (e) {} }
+      sendFailed("timeout");
+    }, Number(CONFIG.submitTimeoutMs) || 15000);
+    var opts = {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(submitPayload())
+    };
+    if (controller) opts.signal = controller.signal;
+    var request;
+    try {
+      request = fetch(CONFIG.submitEndpoint, opts);
+    } catch (e) {
+      done = true;
+      clearTimeout(timer);
+      sendFailed("fetch-throw");
+      return;
+    }
+    request.then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (r) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      var okFlag = r.data && (r.data.success === true || r.data.success === "true");
+      if (r.ok && okFlag) {
+        sending = false;
+        state.emailSent = true;
+        saveState();
+        updateSendAdamLink();
+      } else {
+        sendFailed("refused");
+      }
+    }).catch(function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      sendFailed("network");
+    });
+  }
+
+  function copyListText() {
+    var text = listEmailBody();
+    var status = document.getElementById("copyStatus");
+    function done(ok) {
+      if (!status) return;
+      status.textContent = ok ? "Seznam je zkopírovaný." : "Zkopírovat se nepodařilo. Zkus to přes Zaslat Adamovi.";
+      status.classList.remove("hidden");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+
+  function snow() {
+    if (!els.sky) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var n = reduce ? 8 : 28;
+    for (var i = 0; i < n; i++) {
+      var flake = document.createElement("span");
+      flake.className = "flake";
+      flake.textContent = i % 5 === 0 ? "✦" : "•";
+      flake.style.left = Math.random() * 100 + "%";
+      flake.style.animationDuration = (10 + Math.random() * 14) + "s";
+      flake.style.animationDelay = (-Math.random() * 16) + "s";
+      flake.style.fontSize = (7 + Math.random() * 10) + "px";
+      flake.style.opacity = String(0.35 + Math.random() * 0.5);
+      els.sky.appendChild(flake);
+    }
+  }
+
+  els.startBtn.addEventListener("click", startQuiz);
+  els.confirmMulti.addEventListener("click", confirmMulti);
+  els.nextBtn.addEventListener("click", goNext);
+  els.quizPrevBtn.addEventListener("click", quizGoPrev);
+  els.quizNextBtn.addEventListener("click", quizGoNext);
+  els.goShopBtn.addEventListener("click", function () {
+    state.screen = "shop";
+    saveState();
+    render();
+  });
+  els.finishShop.addEventListener("click", finishShop);
+  var sendAdamBtn = document.getElementById("sendAdamBtn");
+  if (sendAdamBtn) sendAdamBtn.addEventListener("click", sendToAdam);
+  var copyListBtn = document.getElementById("copyListBtn");
+  if (copyListBtn) copyListBtn.addEventListener("click", copyListText);
+  els.backToShop.addEventListener("click", function () {
+    state.shopDone = false;
+    state.emailSent = false;
+    state.screen = "shop";
+    saveState();
+    render();
+  });
+  els.resetBtn.addEventListener("click", function () {
+    if (window.confirm("Opravdu začít test od začátku? Zmizí body i výběr odměn.")) resetState();
+  });
+
+  if (/[?&]reset=1(?:&|$)/.test(window.location.search)) {
+    try { localStorage.removeItem(CONFIG.storageKey); } catch (e) {}
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }
+
+  var total = totalAvailable();
+  fillIntroTotal();
+
+  var introH1 = document.querySelector("#screen-intro h1");
+  if (introH1 && CONFIG.introTitle) introH1.textContent = CONFIG.introTitle;
+
+  snow();
+  loadState();
+  if (state.screen === "quiz" && questions[state.qIndex] && state.answers[questions[state.qIndex].id]) {
+    state.screen = "reaction";
+  }
+  if (state.screen === "reaction" && questions[state.qIndex] && !state.answers[questions[state.qIndex].id]) {
+    state.screen = "quiz";
+  }
+  render();
+
+  window.__ANICKA_TEST = {
+    ok: true,
+    count: questions.length,
+    totalPoints: total,
+    types: questions.map(function (q) { return q.type; }),
+    score: function (qIndex, ids) {
+      var q = questions[qIndex];
+      var result = scoreQuestion(q, ids);
+      result.text = pickReaction(q, result);
+      return result;
+    },
+    frontier: frontierIndex,
+    goTo: goToQuestion,
+    hasAnswer: hasAnswer,
+    matchDesna: matchDesna,
+    matchNezider: matchNezider,
+    submitPayload: submitPayload,
+    mailtoHref: mailtoHref,
+    shuffledRank: function (qIndex) {
+      return shuffledRankOrder(questions[qIndex]);
+    }
+  };
+})();
+</script>
+</body>
+</html>
